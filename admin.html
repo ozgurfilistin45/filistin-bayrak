@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>ADMIN - Filistin Bayraðý</title>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+        body{background:#000028;color:#0ff;font-family:courier;text-align:center;padding:20px;}
+        canvas{border:5px solid #0ff;box-shadow:0 0 50px #0ff;image-rendering:pixelated;margin:20px auto;display:block;}
+        textarea{width:90%;height:200px;background:#000;color:#0f0;border:2px solid #0ff;padding:10px;font-size:16px;}
+        button{padding:15px 30px;margin:10px;font-size:18px;background:#000;color:#0ff;border:2px solid #0ff;cursor:pointer;}
+    </style>
+</head>
+<body>
+<h1>ADMIN PANELÝ</h1>
+<textarea id="k" placeholder="500,500
+100,100
+0,0"></textarea><br>
+<button onclick="b()">BOYA</button>
+<button onclick="t()">TAM BAYRAK</button>
+<button onclick="s()">TÜMÜNÜ SÝL</button>
+<canvas id="c" width="1000" height="1000"></canvas>
+
+<script>
+firebase.initializeApp({databaseURL:"https://filistin-bayrak-2025-default-rtdb.europe-west1.firebasedatabase.app"});
+const db=firebase.database().ref("p");
+const ctx=document.getElementById("c").getContext("2d");
+ctx.fillStyle="#FFF";ctx.fillRect(0,0,1000,1000);
+
+function r(x,y){if(x<=y/2)return"#EE2A35";if(y<333.333)return"#000";if(y<666.666)return"#FFF";return"#009736";}
+
+db.on("child_added",s=>{const[x,y]=s.key.split("_").map(Number);ctx.fillStyle=s.val();ctx.fillRect(x,y,1,1);});
+
+function b(){document.getElementById("k").value.split("\n").forEach(l=>{const[x,y]=l.split(/[,;\s]+/).map(Number);if(x>=0&&x<1000&&y>=0&&y<1000)db.child(x+"_"+y).set(r(x,y));});}
+function t(){if(confirm("1 milyon piksel?"))for(let x=0;x<1000;x++)for(let y=0;y<1000;y++)db.child(x+"_"+y).set(r(x,y));}
+function s(){if(confirm("Sil?"))db.remove();}
+</script>
+</body>
+</html>
